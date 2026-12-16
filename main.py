@@ -1,64 +1,60 @@
 """Write the bed's excuse to entry.txt.
 
-The excuse is a care-repair claim: the bed spent seven hours
-holding the sleeper's left shoulder in the one position that
-does not click, so getting up now undoes a night of careful
-work and tonight the repair starts from scratch. That concrete
-care act, in the bed's own voice, is the mechanism the
-candidate sheet picked over the dream cliffhanger, the
-fitted-sheet athlete, and the snore tally.
+Challenger mechanism: relationship guilt, not care-repair. The
+bed treats the night as having slept together and accuses the
+sleeper of sneaking out before breakfast; the headboard /
+revolving-door punchline is the concrete bed-specific detail.
+Revision after running the first draft: the excuse to stay is
+now explicit ("Lie back down") before the punchline, so the
+line refuses rising instead of only implying guilt, and the
+length moves from 113 to 129 characters, deeper into the
+90-160 byte joke band.
 """
 
 import os
 
 ENTRY = (
-    "I spent 7 hours holding your left shoulder in the one "
-    "position that doesn't click; get up now and tonight I "
-    "start the repair from scratch."
+    "We slept together for 8 hours and you're sneaking out "
+    "before breakfast? Lie back down — I have a headboard, "
+    "not a revolving door."
 )
 
-# Sealed gate: UTF-8 text of 1 to 280 characters, not only
-# whitespace. Joke board band: 90 to 160 bytes.
 MAX_CHARACTERS = 280
 
 
 def check_entry(text):
-    """Fail loudly if the excuse breaks the gate or drifts.
-
-    The judged specifics are the bed speaking in first person,
-    the 7 hours of holding, the left shoulder that does not
-    click, and the repair-from-scratch punchline closing the
-    line; pinning them stops a later edit sliding into a
-    saturated family such as blanket custody or five more
-    minutes.
-    """
+    """Fail loudly if the excuse breaks the gate or drifts."""
     assert text.strip(), "entry must not be only white space"
     assert 1 <= len(text) <= MAX_CHARACTERS, "outside 1-280 gate"
     assert 90 <= len(text.encode("utf-8")) <= 160, (
         "joke board: stay in the 90-160 byte band"
     )
     assert "\n" not in text, "one line only"
-    assert len(text) == 138, "winning line pinned at 138 chars"
-    assert text.startswith("I spent 7 hours"), (
-        "bed must speak in its own first-person voice"
-    )
+    assert len(text) == 129, "winning line pinned at 129 chars"
+    assert len(text.encode("utf-8")) == 131, "131 bytes with dash"
     for anchor in (
-        "7 hours holding your left shoulder",
-        "position that doesn't click",
+        "We slept together for 8 hours",
+        "sneaking out before breakfast",
+        "Lie back down",
+        "headboard",
     ):
         assert anchor in text, f"missing anchor: {anchor}"
-    assert text.endswith("start the repair from scratch."), (
-        "must close on the repair punchline"
+    lowered = text.lower()
+    for saturated in (
+        "blanket", "custody", "pillow", "monday", "hostage",
+        "warm", "witness", "gravity", "union", "alarm",
+        "mattress", "duvet", "snooze", "shoulder", "repair",
+    ):
+        assert saturated not in lowered, (
+            f"saturated family word crept in: {saturated}"
+        )
+    assert text.endswith("not a revolving door."), (
+        "must close on the revolving-door punchline"
     )
 
 
 def output_path():
-    """Honour MAKEFUN_OUTPUT_DIR, else write under /output.
-
-    An empty override counts as unset: the grader's /output
-    is the contract, and a blank variable must never redirect
-    the entry into the working directory.
-    """
+    """Honour MAKEFUN_OUTPUT_DIR, else write under /output."""
     directory = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
     return os.path.join(directory, "entry.txt")
 
